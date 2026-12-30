@@ -42,7 +42,8 @@
 - 愿望单：鼠标移到游戏条目上时显示报价。
 - 游戏页：授权商店和 Key 商店分组显示。
 - 礼包和捆绑包页（`/sub/`、`/bundle/`）：只有 IsThereAnyDeal。
-- 查不到报价的来源会整行隐藏。SteamPY 和 CdkeyNoGap 的报价缓存 30 分钟，下单前请以来源网站为准。
+- 查不到报价的来源会整行隐藏。SteamPY、CdkeyNoGap 和 GG.deals 的报价最多缓存 30 分钟，AllKeyShop 的查价结果缓存 1 小时（没找到对应游戏时 6 小时），下单前请以来源网站为准。
+- GG.deals 和 AllKeyShop 默认不查询。在选项页填入自己的 GG.deals API key 并允许访问 `api.gg.deals`，或点“开启” AllKeyShop 并允许访问 `www.allkeyshop.com`。选项页按账号地区显示对应的设置项。
 
 ## 安装
 
@@ -60,7 +61,7 @@
 2. 在 Steam 里点地址栏右侧的拼图图标 → **Manage extensions** → **Advanced extension management**，会打开 `chrome://extensions`。
 3. 打开 **Developer mode**，点 **Load unpacked**，选择解压后的文件夹。
 
-浏览器和 Steam 客户端的设置互相独立，SteamPY token 需要各填一次。
+浏览器和 Steam 客户端的设置互相独立，SteamPY token、GG.deals API key 和 AllKeyShop 开关需要各设一次。
 
 ### 更新
 
@@ -71,7 +72,7 @@
 不填 token 时，SteamPY 一行会提示需要登录，其他两个来源不受影响。
 
 1. 在浏览器里登录 [steampy.com](https://steampy.com/)，取得你自己账号的 accessToken。
-2. 打开本扩展的选项页，粘贴到“SteamPY accessToken”，点“保存”。
+2. 打开本扩展的选项页，粘贴到“SteamPY accessToken”，点“保存”。这一项只在账号地区是中国时显示。
 
 <p align="center">
   <img src="docs/screenshots/options.png" width="700" alt="旧版 Steam Price Plus 选项页：SteamPY accessToken 输入框与保存、清除按钮，以及 IsThereAnyDeal 价格的开关和货币选项">
@@ -113,7 +114,7 @@
 | --- | --- | --- |
 | `api.augmentedsteam.com` | IsThereAnyDeal 价格和汇率（上游的服务器） | 地区代码、游戏或礼包 ID、商店和优惠券筛选设置；查汇率时发送对应的货币代码 |
 | `api.isthereanydeal.com` | 商店列表 | 无游戏信息 |
-| `store.steampowered.com` | 查询游戏对应的 Steam 包 ID | 游戏 ID |
+| `store.steampowered.com` | 为 SteamPY 查询游戏对应的 Steam 包 ID；为 AllKeyShop 查询游戏英文名、开发和发行商、发行日期 | 游戏 ID |
 | `steampy.com` | SteamPY 价格 | 游戏 ID、Steam 包 ID；查询卖家列表时带 token |
 | `www.cdkeynogap.com` | CdkeyNoGap 价格 | 游戏名称 |
 | `api.gg.deals` | 可选的 Key 商店报价 | 游戏 ID、地区和本地保存的 API key |
@@ -121,12 +122,14 @@
 
 **Origin 请求头改写：** 扩展会把自己发往 `https://www.cdkeynogap.com/` 的请求的 `Origin` 头改写为 `https://www.cdkeynogap.com`。原因是 Steam 客户端里扩展请求的 `Origin` 是 `null`，会被该站拒绝。规则见 [`src/rules/cdkeynogap-origin.json`](src/rules/cdkeynogap-origin.json)，不影响你正常浏览该网站。
 
-AllKeyShop 从网页源码提取 JSON 报价，按账号地区和商家限制筛选标准版 Steam Key，排除礼物和账号。网页格式变化或无法确认激活地区时不显示报价。拒绝访问或连接失败后会暂停查询至少一小时。
+AllKeyShop 从网页源码提取 JSON 报价，按账号地区和商家限制筛选标准版 Steam Key，排除礼物和账号。网页格式变化或无法确认激活地区时不显示报价。英国账号取英镑价，美国账号取美元价，其他取欧元价，和账号货币不同时在括号里附换算价。查价结果缓存 1 小时；拒绝访问或连接失败后会暂停查询至少 1 小时，暂停期间不显示 AllKeyShop。
 
 ## 已知限制
 
-- SteamPY 按 Steam 返回的第一个包查询，多版本游戏可能对应到别的版本。
-- CdkeyNoGap 靠解析网页取价，网站改版后可能失效。
+- SteamPY 按 Steam 购买选项里挑出的标准版包查询，挑不出时改用其他版本或不在购买选项里的包，多版本游戏可能对应到别的版本。
+- CdkeyNoGap 和 AllKeyShop 靠解析网页取价，网站改版后可能失效。
+- GG.deals 只支持部分地区，报价里的 Key 能否在该地区激活由 GG.deals 决定，扩展不核对。
+- 选项页的“以此货币查看”目前不起作用，价格货币跟随账号地区。
 - 在 Edge 和 Steam 客户端（Extendium）里实际用过；Chrome 使用相同的构建，没有单独实测。
 - 构建脚本也能生成 Firefox 版，但没有实测，不随 Release 提供。
 
