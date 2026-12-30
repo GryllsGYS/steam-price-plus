@@ -1,0 +1,42 @@
+{
+    "582010": {
+        "success": true,
+        "data": {
+            "type": "game",
+            "name": "Monster Hunter: World",
+            "steam_appid": 582010,
+            "packages": [
+                405536,
+                281619,
+                967779,
+                1194316,
+                1194317,
+                1194318
+            ],
+            "package_groups": [
+                {
+                    "name": "default",
+                    "title": "购买 Monster Hunter: World",
+                    "subs": [
+                        {
+                            "packageid": 281619,
+                            "option_text": "Monster Hunter: World - <span class=\"discount_original_price\">¥ 148.00</span> ¥ 38.48"
+                        },
+                        {
+                            "packageid": 1194316,
+                            "option_text": "Monster Hunter: World - DLC Collection - <span class=\"discount_original_price\">¥ 198.00</span> ¥ 49.50"
+                        },
+                        {
+                            "packageid": 1194317,
+                            "option_text": "MHW:I - DLC Collection - <span class=\"discount_original_price\">¥ 198.00</span> ¥ 148.50"
+                        },
+                        {
+                            "packageid": 1194318,
+                            "option_text": "Monster Hunter World + Iceborne DLC Collection - <span class=\"discount_original_price\">¥ 248.00</span> ¥ 173.60"
+                        }
+                    ]
+                }
+            ]
+        }
+    }
+}

@@ -1,0 +1,25 @@
+{
+  "code": 0,
+  "data": {
+    "q": "Hades",
+    "list": [
+      {
+        "id": 10026,
+        "name": "哈迪斯",
+        "cnname": "哈迪斯",
+        "enname": "Hades",
+        "price": 7.97,
+        "platform": "Steam"
+      },
+      {
+        "id": 14225,
+        "name": "哈迪斯2",
+        "cnname": "哈迪斯2",
+        "enname": "Hades II",
+        "price": 64.8,
+        "platform": "Steam"
+      }
+    ],
+    "currency": "￥"
+  }
+}

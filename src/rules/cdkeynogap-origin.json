@@ -1,0 +1,29 @@
+[
+    {
+        "id": 1,
+        "priority": 1,
+        "action": {
+            "type": "modifyHeaders",
+            "requestHeaders": [
+                {
+                    "header": "origin",
+                    "operation": "set",
+                    "value": "https://www.cdkeynogap.com"
+                }
+            ]
+        },
+        "condition": {
+            "urlFilter": "|https://www.cdkeynogap.com/",
+            "requestMethods": ["get"],
+            "resourceTypes": ["xmlhttprequest"],
+            "domainType": "thirdParty",
+            "excludedInitiatorDomains": [
+                "cdkeynogap.com",
+                "steampowered.com",
+                "steamcommunity.com",
+                "isthereanydeal.com",
+                "steampy.com"
+            ]
+        }
+    }
+]

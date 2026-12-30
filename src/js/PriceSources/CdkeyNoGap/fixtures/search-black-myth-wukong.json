@@ -1,0 +1,25 @@
+{
+  "code": 0,
+  "data": {
+    "q": "Black Myth: Wukong",
+    "list": [
+      {
+        "id": 14285,
+        "name": "黑神话：悟空 数字豪华版",
+        "cnname": "黑神话：悟空 数字豪华版",
+        "enname": null,
+        "price": 219.6,
+        "platform": "Steam"
+      },
+      {
+        "id": 13696,
+        "name": "黑神话：悟空",
+        "cnname": "黑神话：悟空",
+        "enname": "Black Myth: Wukong",
+        "price": 177.6,
+        "platform": "Steam"
+      }
+    ],
+    "currency": "￥"
+  }
+}

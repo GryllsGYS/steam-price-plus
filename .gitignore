@@ -1,0 +1,8 @@
+# Build artifacts
+/releases/
+/dist/
+
+/node_modules/
+
+# API keys
+scripts/tools/locale/.keys.mjs

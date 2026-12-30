@@ -1,0 +1,33 @@
+{
+  "code": 0,
+  "data": {
+    "q": "Resident Evil 4",
+    "list": [
+      {
+        "id": 12282,
+        "name": "生化危机4重制版",
+        "cnname": "生化危机4重制版",
+        "enname": "Resident Evil 4",
+        "price": 49.5,
+        "platform": "Steam"
+      },
+      {
+        "id": 10578,
+        "name": "生化危机4 (2005)",
+        "cnname": "生化危机4 (2005)",
+        "enname": "Resident Evil 4 (2005)",
+        "price": 78,
+        "platform": "Steam"
+      },
+      {
+        "id": 12283,
+        "name": "生化危机4重制版 豪华版",
+        "cnname": "生化危机4重制版 豪华版",
+        "enname": null,
+        "price": 89,
+        "platform": "Steam"
+      }
+    ],
+    "currency": "￥"
+  }
+}

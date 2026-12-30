@@ -1,0 +1,25 @@
+{
+  "code": 0,
+  "data": {
+    "q": "Cyberpunk 2077",
+    "list": [
+      {
+        "id": 13715,
+        "name": "赛博朋克 2077DLC往日之影",
+        "cnname": "赛博朋克 2077DLC往日之影",
+        "enname": "Cyberpunk 2077: Phantom Liberty",
+        "price": 89.4,
+        "platform": "Steam"
+      },
+      {
+        "id": 13788,
+        "name": "赛博朋克 2077：往日之影捆绑包（本体+DLC）",
+        "cnname": "赛博朋克 2077：往日之影捆绑包（本体+DLC）",
+        "enname": null,
+        "price": 447,
+        "platform": "Steam"
+      }
+    ],
+    "currency": "￥"
+  }
+}

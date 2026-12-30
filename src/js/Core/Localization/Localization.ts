@@ -1,0 +1,48 @@
+import Settings from "@Core/Storage/Settings.svelte";
+import ExtensionResources from "@Core/ExtensionResources";
+import Language from "@Core/Localization/Language";
+
+export interface TLocale {
+    stats: {
+        strings: number,
+        translated: number,
+    },
+    strings: Record<string, string>
+}
+
+export default class Localization {
+
+    public static locale: TLocale;
+
+    static load(code: string): Promise<TLocale> {
+        return ExtensionResources.getJSON(`/localization/compiled/${code}.json`);
+    }
+
+    static async init(current: Language|null): Promise<void> {
+        const stored: string = Settings.language;
+        if (current === null) {
+            current = new Language(stored);
+        } else if (current.name !== stored) {
+            Settings.language = current.name;
+        }
+
+        const lang = current.code ?? "en";
+
+        try {
+            this.locale = await this.load(lang);
+        } catch(e) {
+            console.error(`Failed to load ${lang}`);
+            this.locale = await this.load("en");
+        }
+    }
+}
+
+export function L(key: string, replacements: Record<string, string|number>|null = null): string {
+    let text = Localization.locale.strings[key] ?? "<<missing text>>";
+    if (replacements !== null) {
+        for (let [key, value] of Object.entries(replacements)) {
+            text = text.replaceAll(`__${key}__`, String(value));
+        }
+    }
+    return text;
+}

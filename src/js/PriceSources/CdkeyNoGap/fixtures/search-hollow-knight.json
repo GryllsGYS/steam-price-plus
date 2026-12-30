@@ -1,0 +1,25 @@
+{
+  "code": 0,
+  "data": {
+    "q": "Hollow Knight",
+    "list": [
+      {
+        "id": 10029,
+        "name": "空洞骑士",
+        "cnname": "空洞骑士",
+        "enname": "Hollow Knight",
+        "price": 29,
+        "platform": "Steam"
+      },
+      {
+        "id": 14788,
+        "name": "Hollow Knight: Silksong",
+        "cnname": "Hollow Knight: Silksong",
+        "enname": "Hollow Knight: Silksong",
+        "price": 76,
+        "platform": "Steam"
+      }
+    ],
+    "currency": "￥"
+  }
+}

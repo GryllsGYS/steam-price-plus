@@ -1,0 +1,20 @@
+<script lang="ts">
+    import {L} from "@Core/Localization/Localization";
+    import {__options_autoDetect, __options_viewInCurrency} from "@Strings/_strings";
+    import Select from "../Components/Select.svelte";
+    import {onMount} from "svelte";
+    import Currencies from "@Core/Currencies";
+    import Settings from "@Core/Storage/Settings.svelte";
+
+    let options: Array<[string, string]> = $state([]);
+
+    onMount(() => {
+        options = [
+            ["auto", L(__options_autoDetect)],
+            ...Currencies.map(c => <[string, string]>[c.abbr, c.abbr])
+        ]
+    });
+</script>
+
+
+<Select label={L(__options_viewInCurrency)} bind:value={Settings.override_price} {options} />

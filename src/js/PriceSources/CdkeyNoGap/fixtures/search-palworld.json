@@ -1,0 +1,17 @@
+{
+  "code": 0,
+  "data": {
+    "q": "Palworld",
+    "list": [
+      {
+        "id": 14006,
+        "name": "幻兽帕鲁",
+        "cnname": "幻兽帕鲁",
+        "enname": "Palworld",
+        "price": 65.8,
+        "platform": "Steam"
+      }
+    ],
+    "currency": "￥"
+  }
+}

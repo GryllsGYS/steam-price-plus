@@ -1,0 +1,28 @@
+{
+    "success": true,
+    "message": "success",
+    "code": 200,
+    "result": {
+        "content": [
+            {
+                "saleId": 11,
+                "keyPrice": 87,
+                "stock": 0,
+                "sold": 3
+            },
+            {
+                "saleId": 12,
+                "keyPrice": 88,
+                "stock": 0,
+                "sold": 1
+            },
+            {
+                "saleId": 13,
+                "keyPrice": 90,
+                "stock": 2,
+                "sold": 0
+            }
+        ],
+        "totalElements": 3
+    }
+}

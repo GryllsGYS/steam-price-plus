@@ -1,0 +1,17 @@
+name: Build Steam Price Plus
+on:
+  push:
+    branches: ["*"]
+  pull_request:
+    types: [opened, edited]
+permissions:
+  contents: read
+jobs:
+  build-all:
+    name: Build Steam Price Plus
+    strategy:
+      matrix:
+        browser: [firefox, chrome, edge]
+    uses: ./.github/workflows/run-build.yml
+    with:
+      browser: ${{ matrix.browser }}

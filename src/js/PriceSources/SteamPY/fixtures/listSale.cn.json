@@ -1,0 +1,52 @@
+{
+    "success": true,
+    "message": "success",
+    "code": 200,
+    "result": {
+        "content": [
+            {
+                "saleId": 1,
+                "keyPrice": 88,
+                "stock": 1,
+                "sold": 0
+            },
+            {
+                "saleId": 2,
+                "keyPrice": 88.9,
+                "stock": 2,
+                "sold": 1
+            },
+            {
+                "saleId": 3,
+                "keyPrice": 89.9,
+                "stock": 3,
+                "sold": 0
+            },
+            {
+                "saleId": 4,
+                "keyPrice": 94,
+                "stock": 1,
+                "sold": 2
+            },
+            {
+                "saleId": 5,
+                "keyPrice": 94.99,
+                "stock": 1,
+                "sold": 0
+            },
+            {
+                "saleId": 6,
+                "keyPrice": 98.9,
+                "stock": 1,
+                "sold": 0
+            },
+            {
+                "saleId": 7,
+                "keyPrice": 129.2,
+                "stock": 5,
+                "sold": 0
+            }
+        ],
+        "totalElements": 7
+    }
+}

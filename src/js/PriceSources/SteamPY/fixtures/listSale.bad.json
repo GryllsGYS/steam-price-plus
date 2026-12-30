@@ -1,0 +1,9 @@
+{
+    "success": true,
+    "message": "success",
+    "code": 200,
+    "result": {
+        "content": "not-an-array",
+        "totalElements": 0
+    }
+}

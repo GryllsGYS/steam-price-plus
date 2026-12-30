@@ -1,0 +1,33 @@
+{
+  "code": 0,
+  "data": {
+    "q": "ELDEN RING",
+    "list": [
+      {
+        "id": 10129,
+        "name": "艾尔登法环",
+        "cnname": "艾尔登法环",
+        "enname": "ELDEN RING",
+        "price": 193.7,
+        "platform": "Steam"
+      },
+      {
+        "id": 14632,
+        "name": "艾尔登法环 黑夜君临",
+        "cnname": "艾尔登法环 黑夜君临",
+        "enname": "ELDEN RING NIGHTREIGN",
+        "price": 138.6,
+        "platform": "Steam"
+      },
+      {
+        "id": 14066,
+        "name": "艾尔登法环DLC黄金树幽影",
+        "cnname": "艾尔登法环DLC黄金树幽影",
+        "enname": "ELDEN RING Shadow of the Erdtree",
+        "price": 198,
+        "platform": "Steam"
+      }
+    ],
+    "currency": "￥"
+  }
+}

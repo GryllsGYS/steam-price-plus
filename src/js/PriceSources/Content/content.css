@@ -1,0 +1,14 @@
+/*
+ * From augmentedsteam.css, for the bundle header in BundleOverview.svelte. Has no
+ * specificity so that Augmented Steam's own rule is used when it's on the page.
+ */
+:where(h2.es_external_icon)::after {
+  content: " " url("extension://img/ico_external_link.gif");
+  border: 0;
+  vertical-align: baseline;
+}
+
+/* From PriceOverview.svelte: space between prices and the purchase box below an "ADVANCED ACCESS" banner */
+.spp-prices + .game_area_purchase_game_wrapper .advanced_access_header_wrapper {
+  margin-top: -7px;
+}

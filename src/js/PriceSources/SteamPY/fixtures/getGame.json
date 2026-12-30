@@ -1,0 +1,12 @@
+{
+    "success": true,
+    "message": "成功",
+    "code": 200,
+    "timestamp": 1798596061186,
+    "result": {
+        "keyPrice": 73.00,
+        "marketPrice": 93.31,
+        "daiPrice": 90.43,
+        "id": "9001031978256022491136"
+    }
+}
