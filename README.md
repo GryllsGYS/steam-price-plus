@@ -1,23 +1,23 @@
 # Steam Price Plus
 
-> **非官方修改版。** 本项目基于 [IsThereAnyDeal/AugmentedSteam](https://github.com/IsThereAnyDeal/AugmentedSteam)（GPL-3.0）修改，修改始于 2026-12-30。它与 Augmented Steam、IsThereAnyDeal、SteamPY、CdkeyNoGap、Valve 均无隶属关系，也未获其认可。**本扩展的问题请不要反馈给上游。**
+> **非官方修改版。** 本项目基于 [IsThereAnyDeal/AugmentedSteam](https://github.com/IsThereAnyDeal/AugmentedSteam)（GPL-3.0）修改，修改始于 2026-12-30。它与 Augmented Steam、IsThereAnyDeal、SteamPY、CdkeyNoGap、GG.deals、AllKeyShop、Valve 均无隶属关系，也未获其认可。**本扩展的问题请不要反馈给上游。**
 
 在 Steam 商店页和愿望单上按账号地区显示价格。它只做价格，不包含 Augmented Steam 的其他功能，可以和商店版 Augmented Steam 一起用。
 
 *English: an unofficial, price-only modification of Augmented Steam (GPL-3.0). It shows regional prices on Steam store and wishlist pages. See [English summary](#english-summary).*
 
 <p align="center">
-  <img src="docs/screenshots/store-prices.png" width="680" alt="Steam 商店页《黑神话：悟空》的购买区域：购买框上方是 IsThereAnyDeal 当前最低价和历史最低价，第一个购买框上方还有 SteamPY 和 CdkeyNoGap 价格栏">
+  <img src="docs/screenshots/store-prices.png" width="680" alt="Steam 商店页《雾锁王国》（Enshrouded）的购买区域：购买框上方的价格框左边是当前最低 ¥110.40 和历史最低 ¥73.50，右边是 SteamPY ¥109.99 和标着“最低”的 CdkeyNoGap ¥98.00">
 </p>
 <p align="center">
-  <sub>旧版国区商店页：每个购买选项上方是 IsThereAnyDeal 价格框，SteamPY 与 CdkeyNoGap 在同一条价格栏里（SteamPY 价格需要先<a href="#设置-steampy-token">填入自己的 token</a>）。<br>截图摄于 2026-12-30，图中价格只代表当时的报价。</sub>
+  <sub>国区商店页：价格框在标准版购买选项上方，左边一组是 IsThereAnyDeal 的当前最低和历史最低，右边一组是 SteamPY 和 CdkeyNoGap（SteamPY 价格需要先<a href="#设置-steampy-token">填入自己的 token</a>）。最便宜的 Key 同时低于 Steam 现价和当前最低时，会标上“最低”。<br>截图摄于 2026-12-31，图中价格只代表当时的报价。</sub>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/wishlist.png" width="680" alt="Steam 愿望单节选，三个游戏条目下方分别显示 IsThereAnyDeal、SteamPY、CdkeyNoGap 的价格行">
+  <img src="docs/screenshots/wishlist.png" width="680" alt="Steam 愿望单节选：鼠标停在中间的《雾锁王国》（Enshrouded）上，它下方展开价格框，CdkeyNoGap ¥98.00 标着“最低”；上下相邻的 FINAL FANTASY RESONANCE 和 Castlevania: Belmont's Curse 没有价格框">
 </p>
 <p align="center">
-  <sub>旧版国区愿望单（节选三个条目，经裁剪拼接）：每个来源一行，查不到报价的来源整行隐藏，所以有的游戏只有两行。<br>截图摄于 2026-12-30，图中价格只代表当时的报价。</sub>
+  <sub>国区愿望单（节选）：鼠标停在哪个游戏上，哪个游戏下方才展开价格框，移开就收起。图中停在《雾锁王国》上，上下两个游戏没有展开。<br>截图摄于 2026-12-31，图中价格只代表当时的报价。</sub>
 </p>
 
 <p align="center">
@@ -39,8 +39,9 @@
 
 地区优先采用选项页的手动设置，其次是 Steam 登录账号的地区，最后是本地记住的上次登录地区。若都未知，IsThereAnyDeal 按美国和美元查询，其他来源不查询。[地区与来源对照表](src/js/PriceSources/sources.ts)列出了 GG.deals 支持的地区。
 
-- 愿望单：鼠标移到游戏条目上时显示报价。
-- 游戏页：授权商店和 Key 商店分组显示。
+- 游戏页：每个购买选项上方是 IsThereAnyDeal 价格，标准版上方还有 Key 商店价格。两者左右并排，位置不够宽时上下排列。
+- 愿望单：鼠标移到游戏条目上时，在它下方展开同样的价格框，移开就收起。
+- 最便宜的 Key 同时低于 Steam 现价和 IsThereAnyDeal 当前最低时，会标上“最低”。
 - 礼包和捆绑包页（`/sub/`、`/bundle/`）：只有 IsThereAnyDeal。
 - 查不到报价的来源会整行隐藏。SteamPY、CdkeyNoGap 和 GG.deals 的报价最多缓存 30 分钟，AllKeyShop 的查价结果缓存 1 小时（没找到对应游戏时 6 小时），下单前请以来源网站为准。
 - GG.deals 和 AllKeyShop 默认不查询。在选项页填入自己的 GG.deals API key 并允许访问 `api.gg.deals`，或点“开启” AllKeyShop 并允许访问 `www.allkeyshop.com`。选项页按账号地区显示对应的设置项。
@@ -75,10 +76,10 @@
 2. 打开本扩展的选项页，粘贴到“SteamPY accessToken”，点“保存”。这一项只在账号地区是中国时显示。
 
 <p align="center">
-  <img src="docs/screenshots/options.png" width="700" alt="旧版 Steam Price Plus 选项页：SteamPY accessToken 输入框与保存、清除按钮，以及 IsThereAnyDeal 价格的开关和货币选项">
+  <img src="docs/screenshots/options.png" width="700" alt="Steam Price Plus 选项页：账号地区选为中国；SteamPY accessToken 显示未配置，旁边是保存和清除按钮；下面是 IsThereAnyDeal 价格的开关和货币选项">
 </p>
 <p align="center">
-  <sub>选项页（尚未配置 token 的状态）：上半部分填写 SteamPY token，下半部分是 IsThereAnyDeal 价格的开关。</sub>
+  <sub>选项页（账号地区为中国，尚未配置 token）：从上到下是账号地区、SteamPY token 和 IsThereAnyDeal 价格的开关。其他地区不显示 SteamPY 一栏，改为显示 AllKeyShop 和（支持的地区）GG.deals 的设置。<br>截图摄于 2026-12-30。</sub>
 </p>
 
 - token 由你自己填写，只存在本机的扩展存储（`browser.storage.local`）里，不会同步。
@@ -168,12 +169,16 @@ node src/js/PriceSources/AllKeyShop/run-tests.mjs
 
 ## English summary
 
-Steam Price Plus is a **modified, unofficial** build of [Augmented Steam](https://github.com/IsThereAnyDeal/AugmentedSteam) (GPL-3.0; modified since 2026-12-30). It is not affiliated with or endorsed by Augmented Steam, IsThereAnyDeal, SteamPY, CdkeyNoGap or Valve. Please do not report its bugs upstream.
+Steam Price Plus is a **modified, unofficial** build of [Augmented Steam](https://github.com/IsThereAnyDeal/AugmentedSteam) (GPL-3.0; modified since 2026-12-30). It is not affiliated with or endorsed by Augmented Steam, IsThereAnyDeal, SteamPY, CdkeyNoGap, GG.deals, AllKeyShop or Valve. Please do not report its bugs upstream.
 
-- **What it does:** shows IsThereAnyDeal prices, plus SteamPY and CdkeyNoGap in China or optional GG.deals (supported countries) and AllKeyShop elsewhere on Steam store and wishlist pages.
-- **IsThereAnyDeal prices:** use the selected or detected account country, falling back to US prices in USD when unknown.
+- **What it does:** shows IsThereAnyDeal prices (current and historical low) on Steam store and wishlist pages, next to key prices for the account's country: SteamPY and CdkeyNoGap in China, GG.deals (supported countries) and AllKeyShop elsewhere. On the wishlist, the price box opens only under the game you point at. Package and bundle pages have IsThereAnyDeal prices only.
+- **Account country:** the one chosen in the options page, otherwise that of the signed-in Steam account, otherwise the last one seen. When it is unknown, IsThereAnyDeal shows US prices in USD and the other sources are not queried.
+- **"最低" (lowest) mark:** the cheapest key is marked when it is cheaper than both the Steam price and the current low on IsThereAnyDeal.
 - **Install:** extract the release zip, then use "Load unpacked" in Edge or Chrome. In the Steam client, do the same through Millennium's [Extendium](https://github.com/BossSloth/Extendium) plugin.
-- **SteamPY token:** you enter it yourself in the options page. It is stored locally and sent only to steampy.com.
+- **SteamPY token:** you enter it yourself in the options page. It is stored locally and sent only to steampy.com. Treat it like a password.
+- **GG.deals:** not queried by default. It needs your own API key, entered in the options page, and permission to access api.gg.deals. The key is stored locally and sent only to api.gg.deals. The extension does not check whether the keys GG.deals lists can be activated in your country.
+- **AllKeyShop:** off by default. You have to turn it on in the options page and allow access to www.allkeyshop.com. The extension then reads its public pages in the background and shows only standard edition Steam keys that the page lists as activatable in your country, not gifts or accounts.
+- **Privacy:** the extension has no server of its own and no analytics. The sites it contacts are listed in [网络请求与隐私](#网络请求与隐私) (in Chinese).
 - **With the store version of Augmented Steam:** turn off its two switches under Options → Price (show on store page, show in wishlist) to avoid duplicate prices.
 - **"China region" (国区) label:** based on the two sites' own rules. Individual sellers' keys were not verified, and CdkeyNoGap's terms give no guarantee.
 - **Origin header:** the extension rewrites the `Origin` header of its own requests to www.cdkeynogap.com.
