@@ -5,10 +5,10 @@ import {findProduct, isSameGame, normalizeName, type Product, type SteamGame} fr
 import {findBestKey, readGamePage} from "./page";
 import {isActive, PAUSE_KEY, STATUS_KEY, type LastLookup} from "./status";
 
-// AllKeyShop (www.allkeyshop.com) compares prices of key shops. It allows this
-// project to show the lowest price of a Steam key that works in the user's country,
+// AllKeyShop (www.allkeyshop.com) compares prices of key shops. This shows
+// the lowest price of a Steam key that works in the user's country,
 // with its name and a link to its page, for the game that the user is looking at.
-// It has no API for that, and doesn't promise that this keeps working.
+// It has no API for that, so this can stop working at any time.
 //
 // For a game, once an hour at most:
 //   1. Steam's public app details: English name, companies, release date. Kept for

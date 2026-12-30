@@ -69,7 +69,7 @@
 
 ## 设置 SteamPY token
 
-不填 token 时，SteamPY 一行会提示需要登录，其他两个来源不受影响。
+不填 token 时，SteamPY 一行会提示需要登录，其他来源不受影响。
 
 1. 在浏览器里登录 [steampy.com](https://steampy.com/)，取得你自己账号的 accessToken。
 2. 打开本扩展的选项页，粘贴到“SteamPY accessToken”，点“保存”。这一项只在账号地区是中国时显示。
