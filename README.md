@@ -43,6 +43,7 @@
 - 愿望单：鼠标移到游戏条目上时，在它下方展开同样的价格框，移开就收起。
 - 最便宜的 Key 同时低于 Steam 现价和 IsThereAnyDeal 当前最低时，会标上“最低”。
 - 礼包和捆绑包页（`/sub/`、`/bundle/`）：只有 IsThereAnyDeal。
+- 选项页的“以此货币查看”默认是“自动检测”，按账号货币显示。选了别的货币时，每个价格先显示原价，后面用括号附上换算价，例如 `¥ 110.40 ($15.20)`。换算只影响显示：查哪个地区、哪个价格最低都仍按账号货币算。取不到汇率时只显示原价。改动后刷新 Steam 页面生效。
 - 查不到报价的来源会整行隐藏。SteamPY、CdkeyNoGap 和 GG.deals 的报价最多缓存 30 分钟，AllKeyShop 的查价结果缓存 1 小时（没找到对应游戏时 6 小时），下单前请以来源网站为准。
 - GG.deals 和 AllKeyShop 默认不查询。在选项页填入自己的 GG.deals API key 并允许访问 `api.gg.deals`，或点“开启” AllKeyShop 并允许访问 `www.allkeyshop.com`。选项页按账号地区显示对应的设置项。
 
@@ -113,7 +114,7 @@
 
 | 网站 | 用途 | 发送的内容 |
 | --- | --- | --- |
-| `api.augmentedsteam.com` | IsThereAnyDeal 价格和汇率（上游的服务器） | 地区代码、游戏或礼包 ID、商店和优惠券筛选设置；查汇率时发送对应的货币代码 |
+| `api.augmentedsteam.com` | IsThereAnyDeal 价格和汇率（上游的服务器） | 地区代码、游戏或礼包 ID、商店和优惠券筛选设置；查汇率时发送账号货币和所选货币的代码 |
 | `api.isthereanydeal.com` | 商店列表 | 无游戏信息 |
 | `store.steampowered.com` | 为 SteamPY 查询游戏对应的 Steam 包 ID；为 AllKeyShop 查询游戏英文名、开发和发行商、发行日期 | 游戏 ID |
 | `steampy.com` | SteamPY 价格 | 游戏 ID、Steam 包 ID；查询卖家列表时带 token |
@@ -123,14 +124,13 @@
 
 **Origin 请求头改写：** 扩展会把自己发往 `https://www.cdkeynogap.com/` 的请求的 `Origin` 头改写为 `https://www.cdkeynogap.com`。原因是 Steam 客户端里扩展请求的 `Origin` 是 `null`，会被该站拒绝。规则见 [`src/rules/cdkeynogap-origin.json`](src/rules/cdkeynogap-origin.json)，不影响你正常浏览该网站。
 
-AllKeyShop 从网页源码提取 JSON 报价，按账号地区和商家限制筛选标准版 Steam Key，排除礼物和账号。网页格式变化或无法确认激活地区时不显示报价。英国账号取英镑价，美国账号取美元价，其他取欧元价，和账号货币不同时在括号里附换算价。查价结果缓存 1 小时；拒绝访问或连接失败后会暂停查询至少 1 小时，暂停期间不显示 AllKeyShop。
+AllKeyShop 从网页源码提取 JSON 报价，按账号地区和商家限制筛选标准版 Steam Key，排除礼物和账号。网页格式变化或无法确认激活地区时不显示报价。英国账号取英镑价，美国账号取美元价，其他取欧元价，和账号货币不同时在括号里附换算价（选了“以此货币查看”就换算成所选货币）。查价结果缓存 1 小时；拒绝访问或连接失败后会暂停查询至少 1 小时，暂停期间不显示 AllKeyShop。
 
 ## 已知限制
 
 - SteamPY 按 Steam 购买选项里挑出的标准版包查询，挑不出时改用其他版本或不在购买选项里的包，多版本游戏可能对应到别的版本。
 - CdkeyNoGap 和 AllKeyShop 靠解析网页取价，网站改版后可能失效。
 - GG.deals 只支持部分地区，报价里的 Key 能否在该地区激活由 GG.deals 决定，扩展不核对。
-- 选项页的“以此货币查看”目前不起作用，价格货币跟随账号地区。
 - 在 Edge 和 Steam 客户端（Extendium）里实际用过；Chrome 使用相同的构建，没有单独实测。
 - 构建脚本也能生成 Firefox 版，但没有实测，不随 Release 提供。
 
@@ -173,6 +173,7 @@ Steam Price Plus is a **modified, unofficial** build of [Augmented Steam](https:
 
 - **What it does:** shows IsThereAnyDeal prices (current and historical low) on Steam store and wishlist pages, next to key prices for the account's country: SteamPY and CdkeyNoGap in China, GG.deals (supported countries) and AllKeyShop elsewhere. On the wishlist, the price box opens only under the game you point at. Package and bundle pages have IsThereAnyDeal prices only.
 - **Account country:** the one chosen in the options page, otherwise that of the signed-in Steam account, otherwise the last one seen. When it is unknown, IsThereAnyDeal shows US prices in USD and the other sources are not queried.
+- **View in currency:** by default prices are in the account's currency. If you choose another one in the options page ("以此货币查看"), every price is followed by the converted one in brackets, e.g. `¥ 110.40 ($15.20)`. Only the display changes: prices are still looked up and compared for the account's country. Without an exchange rate only the original price is shown.
 - **"最低" (lowest) mark:** the cheapest key is marked when it is cheaper than both the Steam price and the current low on IsThereAnyDeal.
 - **Install:** extract the release zip, then use "Load unpacked" in Edge or Chrome. In the Steam client, do the same through Millennium's [Extendium](https://github.com/BossSloth/Extendium) plugin.
 - **SteamPY token:** you enter it yourself in the options page. It is stored locally and sent only to steampy.com. Treat it like a password.

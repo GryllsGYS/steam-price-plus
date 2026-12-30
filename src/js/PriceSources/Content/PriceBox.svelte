@@ -29,6 +29,9 @@
     let showItad = $derived(isShown(itad));
     let shownSources = $derived(offers ? SOURCES.filter(({id}) => id in offers && isShown(offers[id])) : []);
 
+    // Prices are longer then. Prices from IsThereAnyDeal only come after the rates.
+    let converted = $derived((hasRates || itad?.status === "ok") && CurrencyManager.hasCustomCurrency);
+
     // Not PriceWithAlt, which needs the currency rates
     function formatPrice(price: number, currency: string): string {
         try {
@@ -38,13 +41,20 @@
         }
     }
 
-    /** The price in the user's currency, in brackets like those of IsThereAnyDeal */
-    function formatConverted(price: number, currency: string): string {
+    /**
+     * The price in the currency chosen in the options or else in that of the account,
+     * shown in brackets like those of IsThereAnyDeal. Empty until the rates are loaded.
+     * @param convert The source has prices in other currencies than the account's
+     */
+    function formatConverted(price: number, currency: string, convert: boolean = false): string {
+        if (!hasRates || !(convert || CurrencyManager.hasCustomCurrency)) {
+            return "";
+        }
         const {customCurrency} = CurrencyManager;
         try {
             return currency === customCurrency
                 ? ""
-                : ` (${(new Price(price, currency)).inCurrency(customCurrency).toString()})`;
+                : (new Price(price, currency)).inCurrency(customCurrency).toString();
         } catch {
             return ""; // no rate
         }
@@ -62,7 +72,7 @@
 
 {#if showItad || shownSources.length > 0}
     <div class="frame">
-        <div class="box" class:itad={showItad} class:fixed={hasFixedLabels()}>
+        <div class="box" class:itad={showItad} class:fixed={hasFixedLabels()} class:converted>
             {#if showItad}
                 <div class="group shops" class:alone={shownSources.length === 0}>
                     {#if !itad}
@@ -119,10 +129,14 @@
                         {@const isLowest = lowest.includes(id)}
                         {#if result?.status === "ok" && Number.isFinite(result.price)}
                             {@const url = safeHttpUrl(result.url)}
+                            {@const alt = formatConverted(result.price, result.currency, convert)}
                             <!-- Without a href these are plain text -->
                             <a class="label" data-provider={id} href={url} target="_blank" rel="noopener noreferrer">{name}{text("colon")}</a>
                             <a class="price" class:lowest={isLowest} href={url} target="_blank" rel="noopener noreferrer">
-                                {formatPrice(result.price, result.currency)}{convert && hasRates ? formatConverted(result.price, result.currency) : ""}
+                                {formatPrice(result.price, result.currency)}
+                                {#if alt}
+                                    <span class="alt">({alt})</span>
+                                {/if}
                             </a>
                             <span class="note">
                                 {#if isLowest}
@@ -294,6 +308,22 @@
         color: #ffffff;
     }
 
+    /* Two prices take more space: the second group goes below the first one if they don't fit side by side */
+    .converted {
+        flex-wrap: wrap;
+        row-gap: 0;
+    }
+    .box.converted .keys {
+        flex: 1 0 max-content;
+    }
+    .converted .note {
+        flex-wrap: wrap;
+    }
+    .converted .note:not(.wrap) .shop {
+        flex: 1 1 40px;
+        max-width: max-content; /* the date only goes below if there is hardly any space for the name */
+    }
+
     @container (min-width: 700px) and (max-width: 726px) {
         .fixed {
             gap: 28px;
@@ -329,6 +359,14 @@
         }
         .bundled {
             order: 1; /* after the other sources */
+        }
+    }
+    @container (max-width: 409px) {
+        .converted .price :global(.alt) {
+            display: block;
+        }
+        .converted .coupon {
+            white-space: normal;
         }
     }
 </style>

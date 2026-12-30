@@ -27,14 +27,18 @@
         return bundle.tiers.filter(tier => tier.games.length > 0);
     }
 
-    function getPrice(price: TPrice): Price {
-        let tierPrice = new Price(price.amount, price.currency);
+    /** In the currency of the store. If the user chose another one, it follows the original price in brackets. */
+    function formatPrice(price: TPrice): string {
+        const original = new Price(price.amount, price.currency);
         try {
-            tierPrice = tierPrice.inCurrency(CurrencyManager.customCurrency);
+            const converted = original.inCurrency(CurrencyManager.customCurrency);
+            return CurrencyManager.hasCustomCurrency && converted !== original
+                ? `${original} (${converted})`
+                : converted.toString();
         } catch (err) {
             console.warn("Could not convert currency, using country currency");
         }
-        return tierPrice;
+        return original.toString();
     }
 
     let appName: string|null = $state(null);
@@ -76,7 +80,7 @@
                             {#if bundle.tiers.length > 1}
                                 {L(__bundle_tierIncludes, {
                                     "tier": L(__bundle_tier, {"num": num+1}),
-                                    "price": tier.price ? getPrice(tier.price).toString() : "",
+                                    "price": tier.price ? formatPrice(tier.price) : "",
                                     "num": tier.games.length
                                 })}:
                             {:else}
@@ -103,7 +107,7 @@
 
                         {#if bundlePrice}
                             <div class="game_purchase_price price" itemprop="price">
-                                {getPrice(bundlePrice).toString()}
+                                {formatPrice(bundlePrice)}
                             </div>
                         {/if}
 

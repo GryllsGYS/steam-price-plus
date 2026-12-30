@@ -22,6 +22,11 @@ export default class CurrencyManager {
         return this.customCurrencyCode;
     }
 
+    /** The user wants to see prices in another currency than the store's */
+    static get hasCustomCurrency(): boolean {
+        return this.customCurrencyCode !== this.storeCurrencyCode;
+    }
+
     static getRate(from: string, to: string): number|null {
         if (from === to) {
             return 1;
@@ -77,9 +82,9 @@ export default class CurrencyManager {
         return "USD"; // fallback
     }
 
-    private static async _loadCurrency(fixed?: string): Promise<void> {
-        const currencySetting = fixed ?? Settings.override_price;
-        this.storeCurrencyCode = fixed ?? await this._getStoreCurrency();
+    private static async _loadCurrency(storeCurrency?: string): Promise<void> {
+        const currencySetting = Settings.override_price;
+        this.storeCurrencyCode = storeCurrency ?? await this._getStoreCurrency();
         this.customCurrencyCode = (currencySetting === "auto")
             ? this.storeCurrencyCode
             : currencySetting;
@@ -87,20 +92,21 @@ export default class CurrencyManager {
 
     private static async _loadRates(): Promise<void> {
         const toCurrencies = [this.storeCurrencyCode];
-        if (this.customCurrencyCode !== this.storeCurrencyCode) {
+        if (this.hasCustomCurrency) {
             toCurrencies.push(this.customCurrencyCode);
         }
         this._rates = await AugmentedSteamApiFacade.getRates(toCurrencies);
     }
 
     /**
-     * @param fixed Currency to use whatever the page and the settings say
+     * @param storeCurrency Currency of the store, whatever the page says. The one that
+     *   prices are converted to is still up to the settings.
      */
-    static init(fixed?: string): Promise<void> {
+    static init(storeCurrency?: string): Promise<void> {
         if (!this.promise) {
             this.promise = (async () => {
                 try {
-                    await this._loadCurrency(fixed);
+                    await this._loadCurrency(storeCurrency);
                     await this._loadRates();
                 } catch (err) {
                     console.error("Failed to initialize Currency");

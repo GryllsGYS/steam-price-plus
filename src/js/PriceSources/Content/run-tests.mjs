@@ -78,7 +78,10 @@ const script = bundle.outputFiles.find(f => f.path.endsWith(".js")).text;
 const locales = {"zh-CN": await locale("zh-CN"), en: await locale("en")};
 
 /** A page with the components loaded. Prices are what `prices` says, sources missing there never answer. */
-function openPage(body, {language = "zh-CN", settings = {}, prices = {}, itad = () => ({prices: {}, bundles: []})} = {}) {
+function openPage(body, {
+    language = "zh-CN", settings = {}, prices = {}, itad = () => ({prices: {}, bundles: []}),
+    account = "CNY", chosen = account, rates // currencies of the account and to convert to
+} = {}) {
     const {window} = new JSDOM(`<!doctype html><head><meta itemprop="priceCurrency" content="CNY"></head><body>${body}</body>`, {
         runScripts: "outside-only",
         pretendToBeVisual: true,
@@ -107,7 +110,7 @@ function openPage(body, {language = "zh-CN", settings = {}, prices = {}, itad = 
     };
     window.eval(script);
     window.ui.setLanguage(language);
-    window.ui.CurrencyManager.customCurrencyCode = "CNY";
+    Object.assign(window.ui.CurrencyManager, {storeCurrencyCode: account, customCurrencyCode: chosen, _rates: rates});
     return window;
 }
 
@@ -248,9 +251,7 @@ function testEnglish() {
 function testConverted() {
     const result = offer(28.76, {currency: "EUR", coupon: "AKS$&12"});
     const show = (props, options) => {
-        const window = openPage("", options);
-        window.ui.CurrencyManager.customCurrencyCode = "SGD";
-        window.ui.CurrencyManager._rates = {EUR: {SGD: 1.5}};
+        const window = openPage("", {account: "SGD", rates: {EUR: {SGD: 1.5}}, ...options});
         window.ui.mount(window.ui.PriceBox, {target: window.document.body, props: {itad: null, hasRates: true, ...props}});
         window.ui.flushSync();
         return {keys: read(window.document.body).keys};
@@ -267,6 +268,69 @@ function testConverted() {
     assert.deepEqual(show({offers: {allkeyshop: {...plain, currency: "SGD"}}}).keys, ["AllKeyShop： S$28.76"]);
     assert.deepEqual(show({offers: {ggdeals: plain}}).keys, ["GG.deals： 28,76€"]);
     console.log("PASS prices of AllKeyShop are converted, with the coupon");
+}
+
+const RATES = {CNY: {USD: 0.125}, SGD: {USD: 0.75}, EUR: {USD: 1.25, SGD: 1.5, CNY: 8}, USD: {CNY: 8, SGD: 1.25}};
+const withoutBrackets = lines => lines.map(line => line.replaceAll(/ \([^)]*\)/g, ""));
+
+/** "View in currency" in the options */
+function testChosenCurrency() {
+    const itad = itadOk(overview(current(110.4, 56), low(96, 63)));
+    const offers = {steampy: offer(99, {stock: 3}), cdkeynogap: offer(88.8), ggdeals: offer(80), allkeyshop: offer(72)};
+    const show = (options, props) => render({itad, offers, lowest: ["allkeyshop"], hasRates: true, ...props}, {rates: RATES, ...options});
+
+    const auto = show();
+    assert.doesNotMatch(clean(auto.body), /\(/);
+    assert.equal(auto.body.querySelector(".converted, .alt"), null);
+
+    const usd = show({chosen: "USD"});
+    assert.match(usd.shops[0], /^当前最低： ¥ 110\.40 \(\$13\.80\) -56% 在 Current Shop$/);
+    assert.match(usd.shops[1], /^历史最低： ¥ 96\.00 \(\$12\.00\) -63% 在 Low Shop /);
+    assert.deepEqual(usd.keys, [
+        "SteamPY： ¥ 99.00 ($12.38) 库存 3",
+        "CdkeyNoGap： ¥ 88.80 ($11.10)",
+        "GG.deals： ¥ 80.00 ($10.00)",
+        "AllKeyShop： ¥ 72.00 ($9.00) 最低",
+    ]);
+    assert.ok(usd.body.querySelector(".converted"));
+    assert.deepEqual([withoutBrackets(usd.shops), withoutBrackets(usd.keys)], [auto.shops, auto.keys]);
+
+    // The account's own currency is the same as detecting it
+    assert.equal(show({chosen: "CNY"}).body.innerHTML, auto.body.innerHTML);
+    console.log("PASS chosen currency: every price is followed by the converted one, detecting it changes nothing");
+
+    // Three currencies: account, offer and choice. Only the last one is in brackets.
+    const single = {itad: itadOk(overview(current(20, 10, {price: money(20, "SGD")}), null))};
+    const three = more => ({...single, offers: {allkeyshop: offer(28.76, {currency: "EUR", coupon: "AKS12", ...more})}, lowest: []});
+    let r = show({account: "SGD", chosen: "USD"}, three());
+    assert.deepEqual(r.shops, ["当前最低： S$20.00 ($15.00) -10% 在 Current Shop"]);
+    assert.deepEqual(r.keys, ["AllKeyShop： 28,76€ ($35.95) 优惠码 AKS12"]);
+    r = show({account: "SGD"}, three());
+    assert.deepEqual(r.shops, ["当前最低： S$20.00 -10% 在 Current Shop"]);
+    assert.deepEqual(r.keys, ["AllKeyShop： 28,76€ (S$43.14) 优惠码 AKS12"]);
+
+    // Already in the chosen currency
+    r = show({account: "SGD", chosen: "EUR"}, three());
+    assert.deepEqual(r.keys, ["AllKeyShop： 28,76€ 优惠码 AKS12"]);
+    r = show({chosen: "USD"}, {itad: itadOk(overview(current(10, 0, {price: money(10, "USD")}), null)), offers: {ggdeals: offer(9, {currency: "USD"})}});
+    assert.deepEqual([...r.shops, ...r.keys], ["当前最低： $10.00 在 Current Shop", "GG.deals： $9.00"]);
+    console.log("PASS chosen currency: one pair of brackets, and none if the price is in that currency");
+
+    // No rates at all, not for the choice, not for the offer, or a currency that doesn't exist
+    for (const [rates, chosen] of [
+        [undefined, "USD"], [{}, "USD"], [{CNY: {}}, "USD"], [{CNY: {USD: null}}, "USD"], [{CNY: {SGD: 0.2}}, "USD"],
+        [{EUR: {USD: 1.25}}, "USD"], [RATES, "JPY"], [RATES, "XXX"], [{CNY: {XXX: 2}}, "XXX"]
+    ]) {
+        r = show({rates, chosen});
+        assert.deepEqual([r.shops, r.keys], [auto.shops, auto.keys], `${chosen} ${JSON.stringify(rates)}`);
+        assert.doesNotMatch(clean(r.body), /NaN|undefined|null|\(/);
+    }
+    // Not loaded yet
+    assert.deepEqual(show({chosen: "USD"}, {hasRates: false}).keys, auto.keys);
+    // An offer in a currency that Steam doesn't have
+    r = show({chosen: "USD"}, {offers: {allkeyshop: offer(5, {currency: "XXX"})}, lowest: []});
+    assert.deepEqual(r.keys, ["AllKeyShop： 5.00 XXX"]);
+    console.log("PASS chosen currency: only the original price without a rate");
 }
 
 function testLowest() {
@@ -465,6 +529,104 @@ async function testStorePage() {
     assert.equal(box.querySelector(".keys"), null);
     assert.deepEqual(window.requests, []);
     console.log("PASS sub and bundle pages only have IsThereAnyDeal");
+}
+
+/** The currency chosen in the options only adds brackets: nothing else on the pages is different */
+async function testChosenCurrencyOnPages() {
+    const tiers = [
+        {price: money(12, "USD"), games: [{title: "Other"}]},
+        {price: money(80, "CNY"), games: [{title: "Game"}]},
+    ];
+    const itad = ({apps}) => ({
+        prices: {
+            "sub/7": overview(current(187.6, 30), low(168, 37)),
+            // Would not be equal if converted and rounded prices were compared, or if the currency was
+            "sub/8": overview(current(229.6, 30), low(229.61, 30)),
+            "bundle/5": overview(current(300), low(240)),
+            ...Object.fromEntries(apps.map(id => [`app/${id}`, overview(current(113.96, 56), low(95.59, 63))])),
+        },
+        bundles: apps.length > 0 ? [] : [{page: {name: "Shop"}, title: "Bundle", url: "https://example.test/b", details: "https://example.test/d", expiry: null, tiers}]
+    });
+    const settings = {rates: RATES, itad, prices: {steampy: offer(170, {subid: 7, stock: 3}), cdkeynogap: offer(177.6)}};
+    const boxes = window => [...window.document.querySelectorAll(".spp-prices")].map(read);
+    const open = async (body, options, more) => {
+        const window = openPage(body, {...settings, ...options});
+        await new window.ui.FStorePrices(context(more)).apply();
+        await wait(20);
+        window.ui.flushSync();
+        return window;
+    };
+    const plain = ({shops, keys}) => ({shops: withoutBrackets(shops), keys: withoutBrackets(keys)});
+    const requests = window => JSON.stringify([window.requests, window.itadRequests]);
+
+    const auto = await open(`<div class="apphub_AppName">Game</div>${storePage}`);
+    const usd = await open(`<div class="apphub_AppName">Game</div>${storePage}`, {chosen: "USD"});
+    assert.deepEqual(boxes(usd).map(plain), boxes(auto));
+    assert.equal(requests(usd), requests(auto));
+    const [deluxe, main, bundle] = boxes(usd);
+    assert.deepEqual(deluxe.shops, ["新历史最低： ¥ 229.60 ($28.70) -30% 在 Current Shop"]);
+    assert.match(main.shops[0], /¥ 187\.60 \(\$23\.45\)/);
+    assert.match(main.shops[1], /¥ 168\.00 \(\$21\.00\)/);
+    assert.deepEqual(main.keys, ["SteamPY： ¥ 170.00 ($21.25) 最低 库存 3", "CdkeyNoGap： ¥ 177.60 ($22.20)"]);
+    assert.match(bundle.shops[0], /¥ 300\.00 \(\$37\.50\)/);
+    assert.equal(usd.document.querySelectorAll(".lowest:not(.price)").length, 1);
+
+    // Without rates everything is as before
+    for (const rates of [undefined, {CNY: {SGD: 1}}]) {
+        assert.deepEqual(boxes(await open(storePage, {chosen: "USD", rates})), boxes(auto));
+    }
+    console.log("PASS chosen currency on store pages: the same requests, lowest price and new low");
+
+    // The list of bundles used to have converted prices only
+    const listed = window => [clean(window.document.querySelector(".package_contents")), clean(window.document.querySelector(".game_purchase_price"))];
+    let [tierText, price] = listed(auto);
+    assert.match(tierText, /（¥ 96\.00）.*（¥ 80\.00）/);
+    assert.equal(price, "¥ 80.00");
+    [tierText, price] = listed(usd);
+    assert.match(tierText, /（\$12\.00）.*（¥ 80\.00 \(\$10\.00\)）/);
+    assert.equal(price, "¥ 80.00 ($10.00)");
+    [tierText, price] = listed(await open(`<div class="apphub_AppName">Game</div>${storePage}`, {chosen: "USD", rates: undefined}));
+    assert.match(tierText, /（\$12\.00）.*（¥ 80\.00）/);
+    assert.equal(price, "¥ 80.00");
+    console.log("PASS chosen currency in the list of bundles");
+
+    // Sub and bundle pages
+    for (const [body, expected] of [
+        [`<div class="game_area_purchase_game"><input name="subid" value="7"></div>`, "¥ 187.60 ($23.45)"],
+        [`<div class="game_area_purchase_game" data-ds-bundleid="5"></div>`, "¥ 300.00 ($37.50)"],
+    ]) {
+        const more = {appid: null};
+        const [before] = boxes(await open(body, {}, more));
+        const [after] = boxes(await open(body, {chosen: "USD"}, more));
+        assert.ok(after.shops[0].includes(expected), after.shops[0]);
+        assert.deepEqual(plain(after), before);
+        assert.deepEqual(boxes(await open(body, {chosen: "USD", rates: {}}, more)), [before]);
+    }
+    console.log("PASS chosen currency on sub and bundle pages");
+
+    // Wishlist
+    const hover = async options => {
+        const window = openPage(`<div id="list"></div>`, {...settings, prices: {steampy: offer(99, {stock: 3}), cdkeynogap: offer(108)}, ...options});
+        const {wishlist} = window.ui.SelectorMap;
+        const classes = selector => selector.split(",")[0].replace(/\[.*/, "").replace(/^a/, "").split(".").filter(Boolean).join(" ");
+        window.document.querySelector("#list").innerHTML = `<div data-index="1"><div class="${classes(wishlist.game)}">
+            <a class="${classes(wishlist.titleNode)}" href="https://store.steampowered.com/app/1/x">Game</a>
+            <div class="${classes(wishlist.prices.parent)}"><div class="${classes(wishlist.prices.current)}">¥129.50</div></div>
+        </div></div>`;
+        await new window.ui.FWishlistPriceSources(context()).apply();
+        window.document.querySelector("[data-index] a").dispatchEvent(new window.MouseEvent("mouseover", {bubbles: true}));
+        await wait(220);
+        window.ui.flushSync();
+        return window;
+    };
+    const [rowAuto, rowUsd, rowNoRates] = await Promise.all([hover({}), hover({chosen: "USD"}), hover({chosen: "USD", rates: {}})]);
+    const [row] = boxes(rowUsd);
+    assert.match(row.shops[0], /^当前最低： ¥ 113\.96 \(\$14\.24\) -56%/);
+    assert.deepEqual(row.keys, ["SteamPY： ¥ 99.00 ($12.38) 最低 库存 3", "CdkeyNoGap： ¥ 108.00 ($13.50)"]);
+    assert.deepEqual([plain(row)], boxes(rowAuto));
+    assert.deepEqual(boxes(rowNoRates), boxes(rowAuto));
+    assert.equal(requests(rowUsd), requests(rowAuto));
+    console.log("PASS chosen currency on the wishlist: the same requests and lowest price");
 }
 
 /** Accounts without other sources than IsThereAnyDeal, or with GG.deals */
@@ -697,7 +859,7 @@ async function testAccountCountry() {
         "@Core/Localization/LanguageFactory": "export default class { createFromLegacy() { return null; } }",
         "@Core/Storage/Settings.svelte": `
             export const SettingsStore = {init: async () => {}};
-            export default {override_price: "USD", showallstores: true, excluded_stores: [], showlowestpricecoupon: true};
+            export default {override_price: globalThis.overridePrice, showallstores: true, excluded_stores: [], showlowestpricecoupon: true};
         `,
         "@Content/Modules/Context/Context": `
             export default class { constructor(params) { this.user = params.user; } }
@@ -760,6 +922,7 @@ async function testAccountCountry() {
     });
 
     let sources; // of the last page
+    let overridePrice = "auto"; // the currency chosen in the options
     async function open(stored, {body = "", page, query = ""}) {
         const {window: win} = new JSDOM(`<!doctype html><body>${body}</body>`, {
             runScripts: "outside-only",
@@ -772,6 +935,7 @@ async function testAccountCountry() {
             assert.doesNotMatch(win.document.documentElement.dataset.sppHydrated, /steamid/);
         }
         win.requests = {rates: [], countries: [], sources: []};
+        win.overridePrice = overridePrice;
         win.browserStub = {storage: {local: {
             get: async keys => Object.fromEntries([keys].flat().filter(k => k in stored).map(k => [k, stored[k]])),
             set: async items => { Object.assign(stored, items); },
@@ -786,8 +950,8 @@ async function testAccountCountry() {
 
         sources = [...await context.sources];
         const {storeCurrency, customCurrency} = CurrencyManager;
-        assert.equal(customCurrency, storeCurrency);
-        assert.deepEqual(win.requests.rates.map(to => [...to]), [[storeCurrency]]);
+        assert.equal(customCurrency, overridePrice === "auto" ? storeCurrency : overridePrice);
+        assert.deepEqual(win.requests.rates.map(to => [...to]), [[...new Set([storeCurrency, customCurrency])]]);
         const result = [win.requests.sources[0].country, win.requests.countries[0], storeCurrency];
         win.close();
         return result;
@@ -835,6 +999,13 @@ async function testAccountCountry() {
     assert.deepEqual(stored, {[CHOICE]: "DE", [SEEN]: "SG"});
     console.log("PASS the account country is the choice, a signed-in page or the last one of those");
 
+    // The chosen currency doesn't change which prices are looked up
+    for (overridePrice of ["USD", "CNY", "auto"]) {
+        assert.deepEqual(await open({}, storePage("CN", true)), ["CN", "CN", "CNY"]);
+        assert.deepEqual(await open({[CHOICE]: "SG"}, wishlist("CN", false)), ["SG", "SG", "SGD"]);
+    }
+    console.log("PASS prices are for the account's country whatever currency is chosen in the options");
+
     const ggdealsApiKey = "made-up";
     const allkeyshopEnabled = true;
     for (const [stored, expected] of [
@@ -861,9 +1032,11 @@ testShopLines();
 testKeyLines();
 testEnglish();
 testConverted();
+testChosenCurrency();
 testLowest();
 testParsePrice();
 await testStorePage();
+await testChosenCurrencyOnPages();
 await testCountries();
 await testWishlist();
 await testAccountCountry();
