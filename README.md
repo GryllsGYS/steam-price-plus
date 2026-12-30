@@ -1,10 +1,10 @@
 # Steam Price Plus
 
-> **非官方修改版。** 本项目基于 [IsThereAnyDeal/AugmentedSteam](https://github.com/IsThereAnyDeal/AugmentedSteam)（GPL-3.0）修改，修改始于 2026-12-30。它与 Augmented Steam、IsThereAnyDeal、SteamPY、CdkeyNoGap、GG.deals、AllKeyShop、Valve 均无隶属关系，也未获其认可。**本扩展的问题请不要反馈给上游。**
+> **非官方修改版。** 本项目基于 [Augmented Steam](https://github.com/IsThereAnyDeal/AugmentedSteam) 6.0.2（GPL-3.0）修改，修改始于 2026-12-30，版本号从 1.0.0 起自行编排。它与 Augmented Steam、IsThereAnyDeal、SteamPY、CdkeyNoGap、GG.deals、AllKeyShop、Valve 均无隶属关系，也未获其认可。**本扩展的问题请不要反馈给上游。**
 
 在 Steam 商店页和愿望单上按账号地区显示价格。它只做价格，不包含 Augmented Steam 的其他功能，可以和商店版 Augmented Steam 一起用。
 
-*English: an unofficial, price-only modification of Augmented Steam (GPL-3.0). It shows regional prices on Steam store and wishlist pages. See [English summary](#english-summary).*
+*English: an unofficial, price-only modification of Augmented Steam 6.0.2 (GPL-3.0). It shows regional prices on Steam store and wishlist pages. See [English summary](#english-summary).*
 
 <p align="center">
   <img src="docs/screenshots/store-prices.png" width="680" alt="Steam 商店页《雾锁王国》（Enshrouded）的购买区域：购买框上方的价格框左边是当前最低 ¥110.40 和历史最低 ¥73.50，右边是 SteamPY ¥109.99 和标着“最低”的 CdkeyNoGap ¥98.00">
@@ -169,7 +169,7 @@ node src/js/PriceSources/AllKeyShop/run-tests.mjs
 
 ## English summary
 
-Steam Price Plus is a **modified, unofficial** build of [Augmented Steam](https://github.com/IsThereAnyDeal/AugmentedSteam) (GPL-3.0; modified since 2026-12-30). It is not affiliated with or endorsed by Augmented Steam, IsThereAnyDeal, SteamPY, CdkeyNoGap, GG.deals, AllKeyShop or Valve. Please do not report its bugs upstream.
+Steam Price Plus is a **modified, unofficial** build of [Augmented Steam](https://github.com/IsThereAnyDeal/AugmentedSteam) 6.0.2 (GPL-3.0; modified since 2026-12-30). It has its own version numbers, starting with 1.0.0. It is not affiliated with or endorsed by Augmented Steam, IsThereAnyDeal, SteamPY, CdkeyNoGap, GG.deals, AllKeyShop or Valve. Please do not report its bugs upstream.
 
 - **What it does:** shows IsThereAnyDeal prices (current and historical low) on Steam store and wishlist pages, next to key prices for the account's country: SteamPY and CdkeyNoGap in China, GG.deals (supported countries) and AllKeyShop elsewhere. On the wishlist, the price box opens only under the game you point at. Package and bundle pages have IsThereAnyDeal prices only.
 - **Account country:** the one chosen in the options page, otherwise that of the signed-in Steam account, otherwise the last one seen. When it is unknown, IsThereAnyDeal shows US prices in USD and the other sources are not queried.

@@ -1,5 +1,6 @@
 {
   "name": "augmented-steam",
+  "version": "1.0.0",
   "scripts": {
     "build": "node scripts/build.mjs",
     "download-locales": "node scripts/locales.mjs download",

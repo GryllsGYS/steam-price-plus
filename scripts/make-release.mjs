@@ -4,12 +4,10 @@ import {execSync} from "node:child_process";
 import fs from "node:fs";
 import fsAsync from "node:fs/promises";
 import path from "node:path";
-import YAML from "yaml";
 
 const __dirname = import.meta.dirname;
 
 const root = `${__dirname}/../`;
-const changelogPath = `${root}/changelog.yml`;
 const releasesPath = `${root}/../AugmentedSteam_releases/`;
 
 const options = (new Command())
@@ -17,13 +15,7 @@ const options = (new Command())
     .parse()
     .opts();
 
-const changelog = fs.readFileSync(changelogPath, {
-    "encoding": "utf8",
-    "flag": "r"
-});
-
-const json = YAML.parse(changelog);
-const latestVersion = Object.keys(json)[0];
+const {version: latestVersion} = JSON.parse(fs.readFileSync(`${root}/package.json`, "utf8"));
 
 const releaseDir = `${releasesPath}${latestVersion}`;
 const sourceDir = `${releaseDir}/source`;

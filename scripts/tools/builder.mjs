@@ -3,7 +3,6 @@ import pluginSvelte from "esbuild-svelte";
 import path from "path";
 import fs from "node:fs/promises";
 import {sveltePreprocess} from "svelte-preprocess";
-import YAML from "yaml";
 import ManifestBuilder from "./manifestBuilder.mjs";
 import {process} from "./manifestPreprocess.mjs";
 
@@ -41,9 +40,9 @@ function* contentScripts(srcDir, distDir, metafile, contentScriptsMap) {
     }
 }
 
+/** Not that of changelog.yml, which is the one of Augmented Steam that this is based on */
 async function getVersion(path) {
-    const changelog = await fs.readFile(path, "utf8");
-    return Object.keys(YAML.parse(changelog))[0];
+    return JSON.parse(await fs.readFile(path, "utf8")).version;
 }
 
 export default async function(options) {
@@ -178,7 +177,7 @@ export default async function(options) {
      * Build manifest
      */
     let builder = new ManifestBuilder();
-    builder.version(await getVersion(`${rootDir}/changelog.yml`));
+    builder.version(await getVersion(`${rootDir}/package.json`));
     for (let script of contentScripts(srcDir, distDir, result.metafile, manifestMap)) {
         builder.contentScript(script);
     }
